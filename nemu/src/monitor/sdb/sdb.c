@@ -13,10 +13,18 @@
 * See the Mulan PSL v2 for more details.
 ***************************************************************************************/
 
-#include <isa.h>
-#include <cpu/cpu.h>
+#include <errno.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
 #include <readline/readline.h>
 #include <readline/history.h>
+#include <isa.h>
+#include <cpu/cpu.h>
+#include <sys/types.h>
 #include "sdb.h"
 #include "utils.h"
 
@@ -48,6 +56,26 @@ static int cmd_c(char *args) {
   return 0;
 }
 
+static bool parse_u64_literal(const char *tok, uint64_t *out) {
+  char *end = NULL;
+  errno = 0;
+  int64_t v = strtoll(tok, &end, 10);
+  if (end == tok || *end != '\0' || errno == ERANGE) return false;
+  *out = (v > 0) ? (uint64_t)v : 0;
+  return true;
+}
+static int cmd_si(char *args) {
+  uint64_t step = 1;
+  char *arg = strtok(NULL, " ");
+  if (arg != NULL && strtok(NULL, " ") != NULL) {
+    printf("Syntax error in expression\n");
+  } else if (arg != NULL && !parse_u64_literal(arg, &step)) {
+    printf("Invalid number, only support decimal literal value\n");
+  } else {
+    cpu_exec(step);
+  }
+  return 0;
+}
 
 static int cmd_q(char *args) {
   nemu_state.state = NEMU_QUIT;
@@ -64,6 +92,7 @@ static struct {
   { "help", "Display information about all supported commands", cmd_help },
   { "c", "Continue the execution of the program", cmd_c },
   { "q", "Exit NEMU", cmd_q },
+  { "si", "Step execution", cmd_si},
 
   /* TODO: Add more commands */
 
