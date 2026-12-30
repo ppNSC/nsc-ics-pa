@@ -13,8 +13,10 @@
 * See the Mulan PSL v2 for more details.
 ***************************************************************************************/
 
+#include <stdint.h>
 #include <isa.h>
 #include "local-include/reg.h"
+#include "macro.h"
 
 const char *regs[] = {
   "$0", "ra", "sp", "gp", "tp", "t0", "t1", "t2",
@@ -24,6 +26,11 @@ const char *regs[] = {
 };
 
 void isa_reg_display() {
+  int regs_num = ARRLEN(regs);
+  for (int i = 0; i < regs_num; ++i) {
+    word_t val = cpu.gpr[i];
+    printf("%s\t 0x%08x\t %u\n", regs[i], (uint32_t)val, (uint32_t)val);
+  }
 }
 
 word_t isa_reg_str2val(const char *s, bool *success) {

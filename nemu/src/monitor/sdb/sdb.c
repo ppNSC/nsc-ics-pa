@@ -25,7 +25,6 @@
 #include <isa.h>
 #include <cpu/cpu.h>
 #include <sys/types.h>
-#include "sdb.h"
 #include "utils.h"
 
 static int is_batch_mode = false;
@@ -77,6 +76,17 @@ static int cmd_si(char *args) {
   return 0;
 }
 
+static int cmd_info(char *args) {
+  char *arg = strtok(NULL, " ");
+  if (arg == NULL || strtok(NULL, " ") != NULL) {
+    printf("Syntax error in expression\n");
+    return 0;
+  }
+  if (strcmp(arg, "r") == 0) isa_reg_display();
+  else printf("Unrecognized parameter '%s'\n", arg);
+  return 0;
+}
+
 static int cmd_q(char *args) {
   nemu_state.state = NEMU_QUIT;
   return -1;
@@ -93,9 +103,9 @@ static struct {
   { "c", "Continue the execution of the program", cmd_c },
   { "q", "Exit NEMU", cmd_q },
   { "si", "Step execution", cmd_si},
+  { "info", "Print program status", cmd_info},
 
   /* TODO: Add more commands */
-
 };
 
 #define NR_CMD ARRLEN(cmd_table)
